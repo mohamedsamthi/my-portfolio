@@ -1,0 +1,178 @@
+📁 MY-PORTFOLIO/
+│
+├── 📄 index.html                    ← STEP 1: இந்த file-ஐ உருவாக்குங்க
+│
+├── 📁 css/                          ← STEP 2: css folder உருவாக்குங்க
+│   └── 📄 style.css                ← STEP 3: style.css file உருவாக்குங்க
+│
+├── 📁 js/                           ← STEP 4: js folder உருவாக்குங்க  
+│   └── 📄 script.js                ← STEP 5: script.js file உருவாக்குங்க
+│
+├── 📁 images/                       ← STEP 6: images folder உருவாக்குங்க
+│   ├── 🖼️ profile.jpg              ← உங்க photo-வை இங்க paste பண்ணுங்க
+│   ├── 🖼️ project1.jpg            ← Project images (optional)
+│   └── 🖼️ project2.jpg            
+│
+└── 📁 assets/                       ← STEP 7: assets folder உருவாக்குங்க
+    └── 📄 cv.pdf                   ← உங்க CV-ஐ இங்க paste பண்ணுங்க
+
+
+🎯 FILES CREATION ORDER:
+═══════════════════════════════════════════════════════════════
+
+STEP 1: Root folder-ல "index.html" உருவாக்குங்க
+        └─→ VS Code: New File icon → "index.html" type பண்ணுங்க
+
+STEP 2: "css" folder உருவாக்குங்க  
+        └─→ VS Code: New Folder icon → "css" type பண்ணுங்க
+
+STEP 3: css folder-க்குள்ள "style.css" உருவாக்குங்க
+        └─→ css folder select பண்ணி → New File → "style.css"
+
+STEP 4: "js" folder உருவாக்குங்க
+        └─→ New Folder icon → "js" type பண்ணுங்க
+
+STEP 5: js folder-க்குள்ள "script.js" உருவாக்குங்க  
+        └─→ js folder select பண்ணி → New File → "script.js"
+
+STEP 6: "images" folder உருவாக்குங்க
+        └─→ New Folder icon → "images" type பண்ணுங்க
+        └─→ உங்க photos-ஐ copy paste பண்ணுங்க
+
+STEP 7: "assets" folder உருவாக்குங்க (optional)
+        └─→ New Folder icon → "assets" type பண்ணுங்க
+        └─→ CV PDF-ஐ paste பண்ணுங்க
+
+
+💡 VS CODE-ல எப்படி FILES உருவாக்குறது:
+═══════════════════════════════════════════════════════════════
+
+METHOD 1: Mouse use பண்ணி
+─────────────────────────
+1. Left side-ல "Explorer" icon click பண்ணுங்க
+2. "New File" icon (📄) click பண்ணுங்க
+3. File பெயர் type பண்ணுங்க
+4. Enter press பண்ணுங்க
+
+METHOD 2: Right Click use பண்ணி
+────────────────────────────────
+1. Explorer-ல empty space-ல right click
+2. "New File" select பண்ணுங்க
+3. பெயர் type பண்ணுங்க
+4. Enter press பண்ணுங்க
+
+METHOD 3: Keyboard Shortcut
+───────────────────────────
+1. Ctrl + N press பண்ணுங்க (New file)
+2. Code type பண்ணுங்க
+3. Ctrl + S press பண்ணுங்க (Save)
+4. பெயர் கொடுத்து save பண்ணுங்க
+
+
+📋 FILES-ல என்ன CODE போடணும்:
+═══════════════════════════════════════════════════════════════
+
+FILE 1: index.html
+──────────────────
+└─→ இதுல தான் website-ஓட structure இருக்கும்
+└─→ HTML tags, content, images எல்லாம் இதுல
+
+FILE 2: css/style.css  
+─────────────────────
+└─→ இதுல தான் colors, fonts, spacing எல்லாம்
+└─→ Beautiful design இதுல
+
+FILE 3: js/script.js
+────────────────────
+└─→ இதுல தான் animations, interactions எல்லாம்
+└─→ Button clicks, scroll effects எல்லாம் இதுல
+
+
+🔗 FILES-ஐ எப்படி LINK பண்றது:
+═══════════════════════════════════════════════════════════════
+
+index.html-ல <head> section-ல:
+──────────────────────────────
+<link rel="stylesheet" href="css/style.css">
+                                 ↑
+                        css folder-க்குள்ள style.css
+
+
+index.html-ல </body>-க்கு முன்னாடி:
+───────────────────────────────────
+<script src="js/script.js"></script>
+              ↑
+        js folder-க்குள்ள script.js
+
+
+🎨 IMAGES எப்படி ADD பண்றது:
+═══════════════════════════════════════════════════════════════
+
+HTML-ல:
+───────
+<img src="images/profile.jpg" alt="Mohamed">
+           ↑
+    images folder-க்குள்ள profile.jpg file
+
+
+⚠️ IMPORTANT NOTES:
+═══════════════════════════════════════════════════════════════
+
+1. எல்லா folder names-ம் lowercase-ல இருக்கணும்
+   ✅ Correct: css, js, images
+   ❌ Wrong: CSS, Js, Images
+
+2. Spaces use பண்ண கூடாது
+   ✅ Correct: my-portfolio, profile-pic.jpg
+   ❌ Wrong: my portfolio, profile pic.jpg
+
+3. File extensions சரியா இருக்கணும்
+   ✅ .html, .css, .js, .jpg, .png, .pdf
+   ❌ .txt rename பண்ணி .html ஆக்கினா work ஆகாது
+
+4. Case-sensitive
+   profile.jpg ≠ Profile.jpg ≠ PROFILE.JPG
+
+
+✅ VERIFICATION CHECKLIST:
+═══════════════════════════════════════════════════════════════
+
+உங்க folder structure இப்படி இருக்கா check பண்ணுங்க:
+
+□ my-portfolio (main folder)
+  □ index.html (file)
+  □ css (folder)
+    □ style.css (file)
+  □ js (folder)  
+    □ script.js (file)
+  □ images (folder)
+    □ profile.jpg (your photo)
+  □ assets (folder - optional)
+    □ cv.pdf (your CV)
+
+
+🚀 TESTING:
+═══════════════════════════════════════════════════════════════
+
+METHOD 1: Live Server (Recommended)
+───────────────────────────────────
+1. VS Code-ல Live Server extension install பண்ணுங்க
+2. index.html file right click பண்ணுங்க
+3. "Open with Live Server" select பண்ணுங்க
+4. Browser-ல auto open ஆகும்
+
+METHOD 2: Direct Browser
+────────────────────────
+1. File Explorer open பண்ணுங்க
+2. my-portfolio folder-க்கு போங்க
+3. index.html file double click பண்ணுங்க
+4. Browser-ல open ஆகும்
+
+
+📞 HELP:
+═══════════════════════════════════════════════════════════════
+
+Doubt இருந்தா இந்த guide மறுபடி படிங்க.
+எல்லா steps-ம் clearly explain பண்ணிருக்கேன்.
+
+Good luck! 🎉
