@@ -2,126 +2,157 @@
 // MODERN PORTFOLIO - JAVASCRIPT 2026
 // ============================================
 
-// Initialize AOS (Animate On Scroll)
-document.addEventListener('DOMContentLoaded', function() {
-    AOS.init({
-        duration: 800,
-        easing: 'ease-in-out',
-        once: true,
-        offset: 100
-    });
+// ============================================
+// PARTICLE BACKGROUND — injected into .wrap div
+// Simulates the SCSS @for $i from 1 through 100
+// ============================================
+
+(function createParticles() {
+    const wrap = document.getElementById('particleWrap');
+    if (!wrap) return;
+
+    const total = 100;
+    const time  = 8; // seconds per cycle
+
+    // Colour hues spread 0–300 across 100 particles
+    for (let i = 1; i <= total; i++) {
+        const hue  = (300 / total) * i;
+        const size = Math.floor(Math.random() * 15) + 10; // 10–24 px
+
+        // Random velocity (matches SCSS posOrNeg & random(50))
+        const vx0     = (Math.random() * 50) * (Math.random() < 0.5 ? 1 : -1);
+        const vy0     = -(Math.random() * 50);
+        const gravity = 1.5;
+
+        // Build keyframe string matching SCSS @for $i from 1 through 50
+        let keyframeCSS = `@keyframes particleAnim${i} {`;
+        let x = 0, y = 0, vx = vx0, vy = vy0;
+
+        for (let k = 1; k <= 50; k++) {
+            x  += vx;
+            y  += vy;
+            vy += gravity;
+            keyframeCSS += `${k * 2}% { transform: translate3d(${x}px, ${y}px, 0); opacity: 1; }`;
+        }
+        keyframeCSS += '}';
+
+        // Inject keyframe into document
+        const style = document.createElement('style');
+        style.textContent = keyframeCSS;
+        document.head.appendChild(style);
+
+        // Create particle element
+        const dot = document.createElement('div');
+        dot.className = 'c';
+        dot.style.cssText = `
+            width: ${size}px;
+            height: ${size}px;
+            bottom: ${-size * 2}px;
+            left: 50%;
+            margin-left: ${-size / 2}px;
+            background: hsla(${hue}, 100%, 60%, 0.9);
+            box-shadow: 0 0 ${size / 2}px hsla(${hue}, 100%, 70%, 0.6);
+            animation: particleAnim${i} ${time}s infinite linear;
+            animation-delay: ${(i * (time / total)).toFixed(2)}s;
+            transform: translate3d(0, 0, -600px);
+            will-change: transform;
+        `;
+        wrap.appendChild(dot);
+    }
+})();
+
+// ============================================
+// Initialize AOS
+// ============================================
+
+document.addEventListener('DOMContentLoaded', function () {
+    AOS.init({ duration: 800, easing: 'ease-in-out', once: true, offset: 100 });
 });
 
 // ============================================
-// Custom Cursor
+// Custom Cursor — hidden until first mouse move
 // ============================================
 
-const cursorDot = document.querySelector('.cursor-dot');
+const cursorDot     = document.querySelector('.cursor-dot');
 const cursorOutline = document.querySelector('.cursor-outline');
 
-let mouseX = 0;
-let mouseY = 0;
-let cursorX = 0;
-let cursorY = 0;
+if (cursorDot && cursorOutline && window.matchMedia('(pointer: fine)').matches) {
+    let mouseX = 0, mouseY = 0, cursorX = 0, cursorY = 0;
 
-document.addEventListener('mousemove', (e) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-    
-    cursorDot.style.left = mouseX + 'px';
-    cursorDot.style.top = mouseY + 'px';
-});
+    cursorDot.style.opacity     = '0';
+    cursorOutline.style.opacity = '0';
 
-function animateCursor() {
-    const diffX = mouseX - cursorX;
-    const diffY = mouseY - cursorY;
-    
-    cursorX += diffX * 0.1;
-    cursorY += diffY * 0.1;
-    
-    cursorOutline.style.left = cursorX + 'px';
-    cursorOutline.style.top = cursorY + 'px';
-    
-    requestAnimationFrame(animateCursor);
+    document.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        cursorDot.style.left    = mouseX + 'px';
+        cursorDot.style.top     = mouseY + 'px';
+        cursorDot.style.opacity = '1';
+        cursorOutline.style.opacity = '0.5';
+    });
+
+    (function animateCursor() {
+        cursorX += (mouseX - cursorX) * 0.1;
+        cursorY += (mouseY - cursorY) * 0.1;
+        cursorOutline.style.left = cursorX + 'px';
+        cursorOutline.style.top  = cursorY + 'px';
+        requestAnimationFrame(animateCursor);
+    })();
+
+    document.querySelectorAll('a, button, .project-card, .skill-card').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+            cursorOutline.style.transform = 'translate(-50%, -50%) scale(1.5)';
+            cursorDot.style.transform     = 'translate(-50%, -50%) scale(1.5)';
+        });
+        el.addEventListener('mouseleave', () => {
+            cursorOutline.style.transform = 'translate(-50%, -50%) scale(1)';
+            cursorDot.style.transform     = 'translate(-50%, -50%) scale(1)';
+        });
+    });
 }
-
-animateCursor();
-
-// Hover effects for cursor
-const hoverElements = document.querySelectorAll('a, button, .project-card, .skill-card');
-
-hoverElements.forEach(el => {
-    el.addEventListener('mouseenter', () => {
-        cursorOutline.style.transform = 'translate(-50%, -50%) scale(1.5)';
-        cursorDot.style.transform = 'translate(-50%, -50%) scale(1.5)';
-    });
-    
-    el.addEventListener('mouseleave', () => {
-        cursorOutline.style.transform = 'translate(-50%, -50%) scale(1)';
-        cursorDot.style.transform = 'translate(-50%, -50%) scale(1)';
-    });
-});
 
 // ============================================
 // Scroll Progress Bar
 // ============================================
 
-function updateScrollProgress() {
-    const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
-    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-    const scrolled = (winScroll / height) * 100;
-    document.querySelector('.scroll-progress').style.width = scrolled + '%';
-}
-
-window.addEventListener('scroll', updateScrollProgress);
+window.addEventListener('scroll', function () {
+    const winScroll = document.documentElement.scrollTop;
+    const height    = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    document.querySelector('.scroll-progress').style.width = ((winScroll / height) * 100) + '%';
+});
 
 // ============================================
-// Navigation - Scroll Effect & Active Link
+// Navbar scroll + active link
 // ============================================
 
-const navbar = document.getElementById('navbar');
+const navbar   = document.getElementById('navbar');
 const navLinks = document.querySelectorAll('.nav-link');
 const sections = document.querySelectorAll('section');
 
 window.addEventListener('scroll', () => {
-    // Navbar scroll effect
-    if (window.scrollY > 50) {
-        navbar.classList.add('scrolled');
-    } else {
-        navbar.classList.remove('scrolled');
-    }
-    
-    // Active nav link
+    navbar.classList.toggle('scrolled', window.scrollY > 50);
+
     let current = '';
-    sections.forEach(section => {
-        const sectionTop = section.offsetTop;
-        const sectionHeight = section.clientHeight;
-        if (window.scrollY >= (sectionTop - 200)) {
-            current = section.getAttribute('id');
-        }
+    sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 200) current = sec.getAttribute('id');
     });
-    
     navLinks.forEach(link => {
-        link.classList.remove('active');
-        if (link.getAttribute('href').slice(1) === current) {
-            link.classList.add('active');
-        }
+        link.classList.toggle('active', link.getAttribute('href').slice(1) === current);
     });
 });
 
 // ============================================
-// Mobile Menu Toggle
+// Mobile Menu
 // ============================================
 
 const menuToggle = document.getElementById('menuToggle');
-const navMenu = document.getElementById('navMenu');
+const navMenu    = document.getElementById('navMenu');
 
 menuToggle.addEventListener('click', () => {
     navMenu.classList.toggle('active');
     menuToggle.classList.toggle('active');
 });
 
-// Close menu when clicking on a link
 navLinks.forEach(link => {
     link.addEventListener('click', () => {
         navMenu.classList.remove('active');
@@ -129,7 +160,6 @@ navLinks.forEach(link => {
     });
 });
 
-// Close menu when clicking outside
 document.addEventListener('click', (e) => {
     if (!navMenu.contains(e.target) && !menuToggle.contains(e.target)) {
         navMenu.classList.remove('active');
@@ -142,46 +172,22 @@ document.addEventListener('click', (e) => {
 // ============================================
 
 const typingText = document.querySelector('.typing-text');
-const texts = [
-    'Software Developer',
-    'Frontend Engineer',
-    'UI/UX Designer',
-    'React Developer',
-    'Web Developer'
-];
-
-let textIndex = 0;
-let charIndex = 0;
-let isDeleting = false;
-let typingSpeed = 100;
+const texts = ['Software Developer', 'Frontend Engineer', 'UI/UX Designer', 'React Developer', 'Web Developer'];
+let textIndex = 0, charIndex = 0, isDeleting = false, typingSpeed = 100;
 
 function type() {
-    const currentText = texts[textIndex];
-    
-    if (isDeleting) {
-        typingText.textContent = currentText.substring(0, charIndex - 1);
-        charIndex--;
-        typingSpeed = 50;
-    } else {
-        typingText.textContent = currentText.substring(0, charIndex + 1);
-        charIndex++;
-        typingSpeed = 100;
-    }
-    
-    if (!isDeleting && charIndex === currentText.length) {
-        // Pause at end
-        typingSpeed = 2000;
-        isDeleting = true;
-    } else if (isDeleting && charIndex === 0) {
-        isDeleting = false;
-        textIndex = (textIndex + 1) % texts.length;
-        typingSpeed = 500;
-    }
-    
+    const current = texts[textIndex];
+    typingText.textContent = isDeleting
+        ? current.substring(0, charIndex - 1)
+        : current.substring(0, charIndex + 1);
+    charIndex += isDeleting ? -1 : 1;
+    typingSpeed = isDeleting ? 50 : 100;
+
+    if (!isDeleting && charIndex === current.length) { typingSpeed = 2000; isDeleting = true; }
+    else if (isDeleting && charIndex === 0)          { isDeleting = false; textIndex = (textIndex + 1) % texts.length; typingSpeed = 500; }
+
     setTimeout(type, typingSpeed);
 }
-
-// Start typing animation
 setTimeout(type, 1000);
 
 // ============================================
@@ -192,210 +198,134 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
         e.preventDefault();
         const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-            const offsetTop = target.offsetTop - 80;
-            window.scrollTo({
-                top: offsetTop,
-                behavior: 'smooth'
-            });
-        }
+        if (target) window.scrollTo({ top: target.offsetTop - 80, behavior: 'smooth' });
     });
 });
 
 // ============================================
-// Back to Top Button
+// Back to Top
 // ============================================
 
 const backToTop = document.getElementById('backToTop');
-
-window.addEventListener('scroll', () => {
-    if (window.scrollY > 500) {
-        backToTop.classList.add('visible');
-    } else {
-        backToTop.classList.remove('visible');
-    }
-});
-
-backToTop.addEventListener('click', () => {
-    window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-    });
-});
+window.addEventListener('scroll', () => backToTop.classList.toggle('visible', window.scrollY > 500));
+backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
 // ============================================
-// Contact Form Handling
+// Contact Form → sends to mohamedsamthi838@gmail.com
 // ============================================
 
-const contactForm = document.getElementById('contactForm');
-
-contactForm.addEventListener('submit', (e) => {
+document.getElementById('contactForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    
-    // Get form data
-    const formData = new FormData(contactForm);
-    const data = Object.fromEntries(formData);
-    
-    // Show success message
-    alert('Thank you for your message! I will get back to you soon.');
-    
-    // Reset form
-    contactForm.reset();
-    
-    // In a real application, you would send this data to a server
-    console.log('Form data:', data);
+
+    const name    = document.getElementById('name').value.trim();
+    const email   = document.getElementById('email').value.trim();
+    const subject = document.getElementById('subject').value.trim();
+    const message = document.getElementById('message').value.trim();
+
+    const mailSubject = encodeURIComponent(subject || 'Portfolio Contact');
+    const mailBody    = encodeURIComponent(`Name: ${name}\nFrom: ${email}\n\nMessage:\n${message}`);
+
+    window.location.href = `mailto:mohamedsamthi838@gmail.com?subject=${mailSubject}&body=${mailBody}`;
+
+    const btn = e.target.querySelector('button[type="submit"]');
+    const orig = btn.innerHTML;
+    btn.innerHTML = '✅ Opening Email Client...';
+    btn.disabled  = true;
+    setTimeout(() => { btn.innerHTML = orig; btn.disabled = false; e.target.reset(); }, 3000);
 });
 
 // ============================================
-// Skill Progress Animation on Scroll
+// Skill Progress on Scroll
 // ============================================
 
 const skillBars = document.querySelectorAll('.skill-progress');
-
-const observerOptions = {
-    threshold: 0.5,
-    rootMargin: '0px 0px -100px 0px'
-};
-
 const skillObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
         if (entry.isIntersecting) {
-            const bar = entry.target;
-            const width = bar.style.width;
+            const bar = entry.target, w = bar.style.width;
             bar.style.width = '0';
-            setTimeout(() => {
-                bar.style.width = width;
-            }, 200);
+            setTimeout(() => { bar.style.width = w; }, 200);
             skillObserver.unobserve(bar);
         }
     });
-}, observerOptions);
-
-skillBars.forEach(bar => {
-    skillObserver.observe(bar);
-});
+}, { threshold: 0.5 });
+skillBars.forEach(b => skillObserver.observe(b));
 
 // ============================================
-// Stats Counter Animation
+// Stats Counter
 // ============================================
-
-const statNumbers = document.querySelectorAll('.stat-number');
 
 const statsObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
         if (entry.isIntersecting) {
-            const target = entry.target;
-            const endValue = parseInt(target.textContent);
-            animateValue(target, 0, endValue, 1500);
-            statsObserver.unobserve(target);
+            const el = entry.target;
+            const end = parseInt(el.textContent);
+            if (!isNaN(end)) {
+                let start = null;
+                (function step(ts) {
+                    if (!start) start = ts;
+                    const p = Math.min((ts - start) / 1500, 1);
+                    el.textContent = Math.floor(p * end) + '+';
+                    if (p < 1) requestAnimationFrame(step);
+                })(performance.now());
+            }
+            statsObserver.unobserve(el);
         }
     });
-}, observerOptions);
-
-function animateValue(element, start, end, duration) {
-    let startTimestamp = null;
-    const step = (timestamp) => {
-        if (!startTimestamp) startTimestamp = timestamp;
-        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-        element.textContent = Math.floor(progress * (end - start) + start) + '+';
-        if (progress < 1) {
-            window.requestAnimationFrame(step);
-        }
-    };
-    window.requestAnimationFrame(step);
-}
-
-statNumbers.forEach(stat => {
-    statsObserver.observe(stat);
-});
+}, { threshold: 0.5 });
+document.querySelectorAll('.stat-number').forEach(s => statsObserver.observe(s));
 
 // ============================================
-// Project Card Tilt Effect
+// Project Card Tilt
 // ============================================
 
-const projectCards = document.querySelectorAll('.project-card');
-
-projectCards.forEach(card => {
+document.querySelectorAll('.project-card').forEach(card => {
     card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-        
-        const rotateX = (y - centerY) / 10;
-        const rotateY = (centerX - x) / 10;
-        
-        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px)`;
+        const r = card.getBoundingClientRect();
+        const rx = (e.clientY - r.top  - r.height / 2) / 10;
+        const ry = (r.width  / 2 - (e.clientX - r.left)) / 10;
+        card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-8px)`;
     });
-    
     card.addEventListener('mouseleave', () => {
         card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
     });
 });
 
 // ============================================
-// Parallax Effect for Hero Background
+// Parallax Orbs
 // ============================================
 
-const gradientOrbs = document.querySelectorAll('.gradient-orb');
-
+const orbs = document.querySelectorAll('.gradient-orb');
 window.addEventListener('scroll', () => {
-    const scrollY = window.scrollY;
-    
-    gradientOrbs.forEach((orb, index) => {
-        const speed = (index + 1) * 0.5;
-        orb.style.transform = `translateY(${scrollY * speed}px)`;
-    });
+    const sy = window.scrollY;
+    orbs.forEach((orb, i) => { orb.style.transform = `translateY(${sy * (i + 1) * 0.5}px)`; });
 });
 
 // ============================================
-// Dark Mode Toggle (Optional Enhancement)
-// ============================================
-
-// You can add a dark mode toggle button if needed
-// This portfolio is already in dark mode by default
-
-// ============================================
-// Loading Animation
+// Load animation
 // ============================================
 
 window.addEventListener('load', () => {
     document.body.classList.add('loaded');
-    
-    // Trigger initial animations
-    setTimeout(() => {
-        document.querySelector('.hero-content').style.opacity = '1';
-        document.querySelector('.hero-content').style.transform = 'translateY(0)';
-    }, 100);
+    const hc = document.querySelector('.hero-content');
+    if (hc) { hc.style.opacity = '1'; hc.style.transform = 'translateY(0)'; }
 });
 
 // ============================================
-// Easter Egg - Konami Code
+// Easter Egg — Konami Code
 // ============================================
 
-let konamiCode = [];
-const konamiPattern = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
-
-document.addEventListener('keydown', (e) => {
-    konamiCode.push(e.key);
-    konamiCode = konamiCode.slice(-10);
-    
-    if (konamiCode.join('') === konamiPattern.join('')) {
-        // Easter egg activated!
+let kc = [];
+const kp = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+document.addEventListener('keydown', e => {
+    kc = [...kc.slice(-9), e.key];
+    if (kc.join('') === kp.join('')) {
         document.body.style.animation = 'rainbow 2s infinite';
-        setTimeout(() => {
-            document.body.style.animation = '';
-        }, 5000);
+        setTimeout(() => { document.body.style.animation = ''; }, 5000);
     }
 });
 
-// ============================================
-// Console Message
-// ============================================
-
-console.log('%c👋 Welcome to my portfolio!', 'font-size: 24px; color: #00d4ff; font-weight: bold;');
-console.log('%cBuilt with ❤️ by Mohamed Samthi', 'font-size: 14px; color: #a0a0b2;');
-console.log('%cLooking for a developer? Let\'s connect!', 'font-size: 14px; color: #10b981;');
-
+// Console
+console.log('%c👋 Welcome to my portfolio!', 'font-size:24px;color:#00d4ff;font-weight:bold;');
+console.log('%cBuilt with ❤️ by Mohamed Samthi', 'font-size:14px;color:#a0a0b2;');
+console.log('%cLooking for a developer? Let\'s connect!', 'font-size:14px;color:#10b981;');
